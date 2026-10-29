@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 Praxis Contributors
+
+---The bundled `classy` class library, re-exported as `praxis.lang.Class`.
+---
+---Call it to create a class: `Class("MyClass", Parent)`. Calling the resulting
+---class creates an instance and runs its `__init`.
+---
+---Annotate a class with `---@overload fun(fields?: X.Init): X` rather than
+---`---@operator call(...)`: editors only check and complete constructor fields
+---for overloads.
+---@class praxis.lang.Class
+---@field of fun(o?: any): any
+---@field name fun(oc?: any): string?
+---@field is_a fun(oc?: any, cls: any): integer?
+---@field cast fun(o: table, newcls: any): table
+---@field delegate fun(cls: any, field: string, ...: any): any
+---@field multimethod fun(...: any): function
+---@field overload fun(f: function, ...: any)
+---@operator call(...):table
+---@type praxis.lang.Class
+return require("ext.classy")

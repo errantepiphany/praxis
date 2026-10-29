@@ -64,6 +64,10 @@ basic-auth-filter = [
     "dep:openssl",
     "dep:subtle",
 ]
+scripting = [
+    "dep:mlua",
+]
+
 otel = [
     "dep:opentelemetry",
     "dep:tracing-opentelemetry",
@@ -135,6 +139,7 @@ parking_lot = { workspace = true }
 dashmap = { workspace = true }
 http = { workspace = true }
 metrics = { workspace = true }
+mlua = { workspace = true, optional = true }
 # Watches directories holding `file` secrets so the policy filter refreshes
 # them soon after a rotation.
 notify = { workspace = true, optional = true }
