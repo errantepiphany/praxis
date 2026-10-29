@@ -55,6 +55,8 @@ docs/**/
 !docs/filters/udp/*/
 !docs/getting-started/
 !docs/operating/
+!docs/scripting/
+!docs/scripting/lua/
 !docs/security/
 
 # A local praxis config at the repo root

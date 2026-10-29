@@ -10,6 +10,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use praxis_core::config::Config;
+use praxis_test_utils::absolutize_relative_paths;
 
 // -----------------------------------------------------------------------------
 // Constants
@@ -24,6 +25,9 @@ const GATED_FILTERS: &[(&str, bool)] = &[
     ("iterative_request_router", cfg!(feature = "iterative-request-router")),
     ("peer_identity_trust", cfg!(feature = "spiffe")),
     ("policy", cfg!(feature = "policy-engine")),
+    ("lua_http", cfg!(feature = "scripting")),
+    ("lua_tcp", cfg!(feature = "scripting")),
+    ("lua_udp", cfg!(all(feature = "scripting", feature = "udp-proxy"))),
 ];
 
 // -----------------------------------------------------------------------------
@@ -59,10 +63,12 @@ fn every_example_resolves_its_pipelines() {
             continue;
         }
         #[cfg(not(feature = "udp-proxy"))]
-        if matches!(
-            path.file_name().and_then(|name| name.to_str()),
-            Some("udp-proxy.yaml" | "udp-session-affinity.yaml" | "udp-per-packet.yaml" | "udp-dns.yaml")
-        ) {
+        if path.ends_with("scripting/lua/udp.yaml")
+            || matches!(
+                path.file_name().and_then(|name| name.to_str()),
+                Some("udp-proxy.yaml" | "udp-session-affinity.yaml" | "udp-per-packet.yaml" | "udp-dns.yaml")
+            )
+        {
             continue;
         }
         // The Hyper adapter rejects this Pingora-only passthrough config.
@@ -784,7 +790,10 @@ impl std::fmt::Display for ResolveFailure {
 
 /// Load `path` and resolve its pipelines the way server startup does.
 fn resolve(path: &std::path::Path) -> Result<(), ResolveFailure> {
-    let config = Config::from_file(path).map_err(|error| ResolveFailure::Config(error.to_string()))?;
+    let mut config = Config::from_file(path).map_err(|error| ResolveFailure::Config(error.to_string()))?;
+    // Examples name scripts as if the proxy were started from the repository
+    // root, the documented invocation; test binaries run from the package.
+    absolutize_relative_paths(&mut config, "source_files");
     let subrequest = praxis::build_subrequest_client(&config).map_err(|error| pipeline_failure(error, &config))?;
     praxis::resolve_pipelines(
         &config,

@@ -19,10 +19,12 @@ fn all_example_configs_parse() {
             continue;
         }
         #[cfg(not(feature = "udp-proxy"))]
-        if matches!(
-            entry.file_name().and_then(|name| name.to_str()),
-            Some("udp-proxy.yaml" | "udp-session-affinity.yaml" | "udp-per-packet.yaml" | "udp-dns.yaml")
-        ) {
+        if entry.ends_with("scripting/lua/udp.yaml")
+            || matches!(
+                entry.file_name().and_then(|name| name.to_str()),
+                Some("udp-proxy.yaml" | "udp-session-affinity.yaml" | "udp-per-packet.yaml" | "udp-dns.yaml")
+            )
+        {
             continue;
         }
         #[cfg(not(feature = "spiffe"))]

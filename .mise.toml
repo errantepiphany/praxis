@@ -1,0 +1,40 @@
+# https://mise.jdx.dev
+#
+# curl -fsSL https://mise.run | sh
+# ~/.zshrc` -> eval "$(mise activate zsh)"
+
+# cd <project-root>
+# mise trust
+# mise install
+[tools]
+lua = "5.5"
+lua-language-server = "latest"
+stylua = "latest"
+
+# cd <project-root>
+# mise run format:lua
+[tasks."format:lua"]
+description = "Format the scripted Lua library with stylua"
+run = "stylua crates/filter/src/scripting/lua/lib"
+
+# cd <project-root>
+# mise run format:lua:check
+[tasks."format:lua:check"]
+description = "Check the scripted Lua library is stylua-formatted"
+run = "stylua --check crates/filter/src/scripting/lua/lib"
+
+# cd <project-root>
+# mise run docs:lua
+[tasks."docs:lua"]
+description = "Generate Lua library docs into docs-lua/"
+run = """
+doc_out_path="docs/scripting/lua"
+mkdir -p "${doc_out_path}"
+lua-language-server \\
+  --doc=crates/filter/src/scripting/lua/lib \\
+  --doc_out_path="${doc_out_path}" \\
+  --configpath=.luarc.json
+rm "${doc_out_path}/doc.json"
+mv "${doc_out_path}/doc.md" "${doc_out_path}/api.md"
+unset doc_out_path
+"""

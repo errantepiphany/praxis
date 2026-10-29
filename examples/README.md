@@ -163,6 +163,14 @@ Options are in
 | [upstream-tls.yaml](configs/protocols/upstream-tls.yaml) | Plain HTTP on the listener; TLS to the upstream |
 | [websocket.yaml](configs/protocols/websocket.yaml) | HTTP listener that explicitly permits opaque WebSocket passthrough |
 
+### Scripting
+
+| File | Description |
+| ------ | ------------- |
+| [http.yaml](configs/scripting/lua/http.yaml) | Lua scripting example for HTTP |
+| [tcp.yaml](configs/scripting/lua/tcp.yaml) | Lua scripting example for TCP |
+| [udp.yaml](configs/scripting/lua/udp.yaml) | Lua scripting example for UDP |
+
 ### Security
 
 | File | Description |

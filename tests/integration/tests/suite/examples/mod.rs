@@ -157,6 +157,8 @@ mod route_templates;
 mod routing_health;
 #[cfg(all(feature = "runtime-services", unix))]
 mod runtime_services;
+#[cfg(feature = "scripting")]
+mod scripting_examples;
 mod security_examples;
 mod selected_upstream_conditions;
 mod session_affinity;

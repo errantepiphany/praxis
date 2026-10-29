@@ -35,7 +35,9 @@ pub mod tls_probe;
 #[cfg(feature = "udp-proxy")]
 pub mod udp;
 
-pub use example_config::{allow_loopback_endpoints, example_config_path, load_example_config, patch_yaml};
+pub use example_config::{
+    absolutize_relative_paths, allow_loopback_endpoints, example_config_path, load_example_config, patch_yaml,
+};
 pub use fips::{FIPS_HOST_ENV, approved_mode, assert_fips_host_if_declared, expect_approved_mode, fips_host};
 pub use load::{
     ContinuousLoadDriver, ContinuousLoadReport, ContinuousLoadSnapshot, LoadReport, collect_responses, concurrent_gets,

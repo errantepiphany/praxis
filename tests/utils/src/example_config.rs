@@ -3,7 +3,7 @@
 
 //! Test utilities for loading and patching example configuration files.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, path::Path};
 
 use praxis_core::config::Config;
 
@@ -81,6 +81,31 @@ pub fn allow_loopback_endpoints(yaml: &str) -> String {
 /// ```
 pub fn example_config_path(filename: &str) -> String {
     format!("{}/../../examples/configs/{filename}", env!("CARGO_MANIFEST_DIR"),)
+}
+
+/// Resolve relative `field` entries in filter configs against the repository
+/// root.
+///
+/// Examples reference scripts as if the proxy were started from the repository
+/// root (the documented `cargo run` invocation), while test binaries run from
+/// their package directories. Absolute entries are left alone.
+pub fn absolutize_relative_paths(config: &mut Config, field: &str) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for chain in &mut config.filter_chains {
+        for entry in &mut chain.filters {
+            let Some(files) = entry.config.get_mut(field).and_then(serde_yaml::Value::as_sequence_mut) else {
+                continue;
+            };
+            for file in files {
+                let Some(relative) = file.as_str().map(str::to_owned) else {
+                    continue;
+                };
+                if Path::new(&relative).is_relative() {
+                    *file = serde_yaml::Value::String(root.join(relative).display().to_string());
+                }
+            }
+        }
+    }
 }
 
 /// Replace the default listener address and all endpoint addresses
@@ -255,7 +280,7 @@ mod tests {
     #[test]
     fn example_config_path_resolves() {
         let path = example_config_path("traffic-management/basic-reverse-proxy.yaml");
-        assert!(std::path::Path::new(&path).exists(), "expected {path} to exist");
+        assert!(Path::new(&path).exists(), "expected {path} to exist");
     }
 
     #[test]
@@ -268,6 +293,32 @@ mod tests {
         assert_eq!(
             config.listeners[0].address, "127.0.0.1:19999",
             "listener address should be patched"
+        );
+    }
+
+    #[test]
+    fn absolutize_relative_paths_resolves_source_files() {
+        let yaml = "listeners: [{name: default, address: '127.0.0.1:8080', filter_chains: [main]}]\n\
+                    filter_chains: [{name: main, filters: [{filter: lua_http, \
+                    source_files: [examples/configs/scripting/lua/http.lua, /absolute/praxis.lua]}]}]";
+        let mut config = Config::from_yaml(yaml).expect("parse config");
+        absolutize_relative_paths(&mut config, "source_files");
+        let files = config.filter_chains[0].filters[0]
+            .config
+            .get("source_files")
+            .and_then(serde_yaml::Value::as_sequence)
+            .expect("source_files list");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let expected = root.join("examples/configs/scripting/lua/http.lua");
+        assert_eq!(
+            files[0].as_str(),
+            expected.to_str(),
+            "a relative entry should resolve against the repository root"
+        );
+        assert_eq!(
+            files[1].as_str(),
+            Some("/absolute/praxis.lua"),
+            "an absolute entry should stay unchanged"
         );
     }
 }
